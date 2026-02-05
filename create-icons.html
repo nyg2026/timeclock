@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generate App Icons</title>
+</head>
+<body>
+    <h1>Icon Generator for Time Clock PWA</h1>
+    <p>This page will generate the required icons. Open in browser and save the generated images.</p>
+    
+    <canvas id="icon192" width="192" height="192"></canvas>
+    <canvas id="icon512" width="512" height="512"></canvas>
+    
+    <div id="downloads" style="margin-top: 20px;"></div>
+    
+    <script>
+        function createIcon(canvasId, size) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            
+            // Background gradient
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#0a0e27');
+            gradient.addColorStop(1, '#16213e');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+            
+            // Clock circle
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, size * 0.35, 0, Math.PI * 2);
+            ctx.fillStyle = '#00d4ff';
+            ctx.fill();
+            
+            // Clock face
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, size * 0.3, 0, Math.PI * 2);
+            ctx.fillStyle = '#0a0e27';
+            ctx.fill();
+            
+            // Clock hands
+            ctx.strokeStyle = '#00d4ff';
+            ctx.lineWidth = size * 0.02;
+            ctx.lineCap = 'round';
+            
+            // Hour hand
+            ctx.beginPath();
+            ctx.moveTo(size / 2, size / 2);
+            ctx.lineTo(size / 2, size / 2 - size * 0.15);
+            ctx.stroke();
+            
+            // Minute hand
+            ctx.beginPath();
+            ctx.moveTo(size / 2, size / 2);
+            ctx.lineTo(size / 2 + size * 0.18, size / 2);
+            ctx.stroke();
+            
+            // Center dot
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, size * 0.03, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff3366';
+            ctx.fill();
+            
+            return canvas.toDataURL('image/png');
+        }
+        
+        const icon192 = createIcon('icon192', 192);
+        const icon512 = createIcon('icon512', 512);
+        
+        const downloads = document.getElementById('downloads');
+        downloads.innerHTML = `
+            <h2>Right-click and "Save Image As":</h2>
+            <div style="margin: 10px 0;">
+                <a href="${icon192}" download="icon-192.png">
+                    <img src="${icon192}" style="border: 1px solid #ccc; margin: 10px;">
+                </a>
+                <p>192x192 Icon - Save as "icon-192.png"</p>
+            </div>
+            <div style="margin: 10px 0;">
+                <a href="${icon512}" download="icon-512.png">
+                    <img src="${icon512}" style="width: 192px; border: 1px solid #ccc; margin: 10px;">
+                </a>
+                <p>512x512 Icon - Save as "icon-512.png"</p>
+            </div>
+        `;
+    </script>
+</body>
+</html>

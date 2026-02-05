@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Time Clock</title>
+    <meta name="theme-color" content="#1a1a2e">
+    
+    <!-- PWA Configuration -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- iOS Specific Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Admin">
+    
+    <!-- iOS Icons -->
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="icon-192.png">
+    
+    <!-- Fallback Icon -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Urbanist:wght@300;500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --primary-dark: #0099cc;
+            --secondary: #ff3366;
+            --bg-dark: #0a0e27;
+            --bg-card: #16213e;
+            --text: #e4e4e7;
+            --text-dim: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Urbanist', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Login Screen Styles */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: var(--bg-dark);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-container::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0, 212, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 51, 102, 0.15) 0%, transparent 50%);
+            animation: drift 20s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-5%, -5%); }
+        }
+
+        .login-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 450px;
+            width: 100%;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header .logo {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .login-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .default-credentials {
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            text-align: center;
+        }
+
+        .default-credentials p {
+            margin: 5px 0;
+            color: var(--text-dim);
+        }
+
+        .default-credentials code {
+            background: var(--bg-dark);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: var(--primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .back-link {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: var(--text);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            padding: 12px 16px;
+            background: var(--bg-dark);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 15px;
+            font-family: 'Urbanist', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 14px 28px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Urbanist', sans-serif;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--bg-dark);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-secondary {
+            background: var(--bg-dark);
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: var(--bg-dark);
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--text);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dim);
+        }
+
+        tbody tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-active {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .badge-inactive {
+            background: rgba(148, 163, 184, 0.2);
+            color: var(--text-dim);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--primary);
+        }
+
+        .message {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .message-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .message-error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .admin-container {
+                padding: 20px;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo">🔐</div>
+                <h1>Admin Login</h1>
+                <p>Enter your credentials to access the dashboard</p>
+            </div>
+            <div id="loginMessage"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-input" id="loginUsername" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="loginPassword" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
+            </form>
+            <div class="login-footer">
+                <a href="index.html" class="back-link">← Back to Clock</a>
+            </div>
+            <div class="default-credentials">
+                <p><small><strong>Default credentials:</strong></small></p>
+                <p><small>Username: <code>admin</code></small></p>
+                <p><small>Password: <code>admin123</code></small></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Admin Dashboard (hidden until login) -->
+    <div id="adminDashboard" class="admin-container" style="display: none;">
+        <div class="header">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p style="color: var(--text-dim); font-size: 14px; margin-top: 5px;">Logged in as: <strong id="loggedInUser"></strong></p>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <button class="btn btn-secondary" id="logoutBtn">Logout</button>
+                <a href="index.html" class="back-link">← Back to Clock</a>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="employees">Employees</button>
+            <button class="tab" data-tab="daily">Daily Attendance</button>
+            <button class="tab" data-tab="weekly">Weekly Report</button>
+            <button class="tab" data-tab="monthly">Monthly Report</button>
+            <button class="tab" data-tab="custom">Custom Range</button>
+            <button class="tab" data-tab="email">Email Settings</button>
+        </div>
+
+        <!-- Employees Tab -->
+        <div id="employees-tab" class="tab-content active">
+            <div class="card">
+                <div class="card-header">Add New Employee</div>
+                <div id="employeeMessage"></div>
+                <form id="addEmployeeForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" class="form-input" id="empName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Mobile Number *</label>
+                            <input type="tel" class="form-input" id="empMobile" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" class="form-input" id="empEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Clock Number (2-3 digits) *</label>
+                            <input type="text" class="form-input" id="empClockNumber" maxlength="3" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Hourly Rate (£) *</label>
+                            <input type="number" class="form-input" id="empRate" step="0.01" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Employee</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Employee List</div>
+                <div class="table-container">
+                    <table id="employeeTable">
+                        <thead>
+                            <tr>
+                                <th>Clock #</th>
+                                <th>Name</th>
+                                <th>Mobile</th>
+                                <th>Email</th>
+                                <th>Hourly Rate</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Attendance Tab -->
+        <div id="daily-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Today's Attendance</div>
+                <div class="stats-grid" id="dailyStats"></div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Clock In</th>
+                                <th>Clock Out</th>
+                                <th>Breaks</th>
+                                <th>Hours Worked</th>
+                                <th>Earnings</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dailyTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Report Tab -->
+        <div id="weekly-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Current Week Attendance</div>
+                <div class="stats-grid" id="weeklyStats"></div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Days Worked</th>
+                                <th>Total Hours</th>
+                                <th>Total Earnings</th>
+                            </tr>
+                        </thead>
+                        <tbody id="weeklyTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Report Tab -->
+        <div id="monthly-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Current Month Attendance</div>
+                <div class="stats-grid" id="monthlyStats"></div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Days Worked</th>
+                                <th>Total Hours</th>
+                                <th>Total Earnings</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthlyTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Range Tab -->
+        <div id="custom-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Custom Date Range Report</div>
+                <div class="filter-section">
+                    <div class="form-group">
+                        <label class="form-label">From Date</label>
+                        <input type="date" class="form-input" id="customFromDate">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">To Date</label>
+                        <input type="date" class="form-input" id="customToDate">
+                    </div>
+                    <button class="btn btn-primary" id="generateCustomReport">Generate Report</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Employee</th>
+                                <th>Clock In</th>
+                                <th>Clock Out</th>
+                                <th>Breaks</th>
+                                <th>Hours Worked</th>
+                                <th>Earnings</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email Settings Tab -->
+        <div id="email-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Email Configuration</div>
+                <div id="emailMessage"></div>
+                <p style="color: var(--text-dim); margin-bottom: 20px;">
+                    Configure automated email reports to <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="0a44637e6f79624a686567686b73277a6b666b696f246965247f61">[email&#160;protected]</a>
+                </p>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-input" id="emailRecipient" value="Nitesh@bombay-palace.co.uk">
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <h3 style="color: var(--text); margin-bottom: 15px;">Scheduled Reports</h3>
+                    <ul style="color: var(--text-dim); line-height: 2;">
+                        <li>📧 <strong>Daily:</strong> Sent automatically each day with attendance summary</li>
+                        <li>📧 <strong>Weekly:</strong> Sent every Sunday at 11:30 PM</li>
+                        <li>📧 <strong>Monthly:</strong> Sent on last day of month at 11:58 PM</li>
+                    </ul>
+                </div>
+                <button class="btn btn-primary" id="sendTestEmail" style="margin-top: 20px;">Send Test Email</button>
+                <button class="btn btn-secondary" id="sendDailyReport" style="margin-top: 20px; margin-left: 10px;">Send Daily Report Now</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Email Schedule Status</div>
+                <div id="scheduleStatus">
+                    <p style="color: var(--success);">✓ Email automation is configured</p>
+                    <p style="color: var(--text-dim); margin-top: 10px; font-size: 14px;">
+                        Note: For production use, you'll need to integrate with a backend email service (SendGrid, AWS SES, etc.)
+                        This demo uses browser localStorage and simulates email functionality.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+        const DB_KEY = 'clockSystem';
+        const SESSION_KEY = 'adminSession';
+
+        // Default admin credentials (in production, use hashed passwords with bcrypt)
+        const ADMIN_CREDENTIALS = {
+            username: 'admin',
+            password: 'admin123'
+        };
+
+        // Check if user is already logged in
+        function checkSession() {
+            const session = sessionStorage.getItem(SESSION_KEY);
+            if (session) {
+                const sessionData = JSON.parse(session);
+                const now = new Date().getTime();
+                // Session valid for 2 hours
+                if (now - sessionData.timestamp < 2 * 60 * 60 * 1000) {
+                    showDashboard(sessionData.username);
+                    return true;
+                } else {
+                    sessionStorage.removeItem(SESSION_KEY);
+                }
+            }
+            return false;
+        }
+
+        // Show login screen
+        function showLogin() {
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('adminDashboard').style.display = 'none';
+        }
+
+        // Show dashboard
+        function showDashboard(username) {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('adminDashboard').style.display = 'block';
+            document.getElementById('loggedInUser').textContent = username;
+        }
+
+        // Handle login
+        document.getElementById('loginForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            // Validate credentials
+            if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+                // Create session
+                const sessionData = {
+                    username: username,
+                    timestamp: new Date().getTime()
+                };
+                sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+                
+                // Show success message
+                showLoginMessage('Login successful! Loading dashboard...', 'success');
+                
+                // Show dashboard after short delay
+                setTimeout(() => {
+                    showDashboard(username);
+                }, 1000);
+            } else {
+                showLoginMessage('Invalid username or password', 'error');
+                document.getElementById('loginPassword').value = '';
+            }
+        });
+
+        // Handle logout
+        document.getElementById('logoutBtn')?.addEventListener('click', () => {
+            if (confirm('Are you sure you want to logout?')) {
+                sessionStorage.removeItem(SESSION_KEY);
+                showLogin();
+                document.getElementById('loginUsername').value = '';
+                document.getElementById('loginPassword').value = '';
+            }
+        });
+
+        // Show login message
+        function showLoginMessage(text, type) {
+            const container = document.getElementById('loginMessage');
+            if (container) {
+                container.innerHTML = `<div class="message message-${type}">${text}</div>`;
+                setTimeout(() => {
+                    container.innerHTML = '';
+                }, 5000);
+            }
+        }
+
+        // Check session on page load
+        if (!checkSession()) {
+            showLogin();
+        }
+
+        function getDatabase() {
+            const data = localStorage.getItem(DB_KEY);
+            return data ? JSON.parse(data) : {
+                employees: [],
+                attendance: [],
+                currentSessions: {},
+                emailConfig: {
+                    recipient: 'Nitesh@bombay-palace.co.uk',
+                    enabled: true
+                }
+            };
+        }
+
+        function saveDatabase(db) {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+        }
+
+        // Initialize with sample data if empty
+        function initializeData() {
+            const db = getDatabase();
+            if (db.employees.length === 0) {
+                db.employees = [
+                    {
+                        id: '001',
+                        name: 'John Smith',
+                        mobile: '+44 7700 900000',
+                        email: 'john.smith@example.com',
+                        clockNumber: '101',
+                        hourlyRate: 12.50,
+                        status: 'active'
+                    },
+                    {
+                        id: '002',
+                        name: 'Sarah Johnson',
+                        mobile: '+44 7700 900001',
+                        email: 'sarah.johnson@example.com',
+                        clockNumber: '102',
+                        hourlyRate: 13.00,
+                        status: 'active'
+                    }
+                ];
+                saveDatabase(db);
+            }
+        }
+
+        // Tab Navigation
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab;
+                
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(`${tabName}-tab`).classList.add('active');
+                
+                // Load data when tab is opened
+                switch(tabName) {
+                    case 'daily': loadDailyReport(); break;
+                    case 'weekly': loadWeeklyReport(); break;
+                    case 'monthly': loadMonthlyReport(); break;
+                }
+            });
+        });
+
+        // Add Employee
+        document.getElementById('addEmployeeForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const db = getDatabase();
+            const clockNumber = document.getElementById('empClockNumber').value.trim();
+            
+            // Check if clock number already exists
+            if (db.employees.find(e => e.clockNumber === clockNumber)) {
+                showMessage('employeeMessage', 'Clock number already exists', 'error');
+                return;
+            }
+            
+            const employee = {
+                id: Date.now().toString(),
+                name: document.getElementById('empName').value.trim(),
+                mobile: document.getElementById('empMobile').value.trim(),
+                email: document.getElementById('empEmail').value.trim(),
+                clockNumber: clockNumber,
+                hourlyRate: parseFloat(document.getElementById('empRate').value),
+                status: 'active'
+            };
+            
+            db.employees.push(employee);
+            saveDatabase(db);
+            
+            showMessage('employeeMessage', 'Employee added successfully', 'success');
+            document.getElementById('addEmployeeForm').reset();
+            loadEmployees();
+        });
+
+        // Load Employees
+        function loadEmployees() {
+            const db = getDatabase();
+            const tbody = document.getElementById('employeeTableBody');
+            
+            if (db.employees.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">👥</div><div>No employees added yet</div></td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = db.employees.map(emp => `
+                <tr>
+                    <td><strong>${emp.clockNumber}</strong></td>
+                    <td>${emp.name}</td>
+                    <td>${emp.mobile}</td>
+                    <td>${emp.email}</td>
+                    <td>£${emp.hourlyRate.toFixed(2)}</td>
+                    <td><span class="badge badge-${emp.status}">${emp.status}</span></td>
+                    <td class="action-buttons">
+                        <button class="btn btn-danger btn-small" onclick="deleteEmployee('${emp.id}')">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Delete Employee
+        function deleteEmployee(id) {
+            if (!confirm('Are you sure you want to delete this employee?')) return;
+            
+            const db = getDatabase();
+            db.employees = db.employees.filter(e => e.id !== id);
+            saveDatabase(db);
+            loadEmployees();
+        }
+
+        // Load Daily Report
+        function loadDailyReport() {
+            const db = getDatabase();
+            const today = new Date().toISOString().split('T')[0];
+            const todayAttendance = db.attendance.filter(a => a.date === today);
+            
+            // Calculate stats
+            const totalHours = todayAttendance.reduce((sum, a) => sum + (a.totalMinutes / 60), 0);
+            const totalEmployees = todayAttendance.length;
+            
+            document.getElementById('dailyStats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Employees</div>
+                    <div class="stat-value">${totalEmployees}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Hours</div>
+                    <div class="stat-value">${totalHours.toFixed(1)}h</div>
+                </div>
+            `;
+            
+            const tbody = document.getElementById('dailyTableBody');
+            
+            if (todayAttendance.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📅</div><div>No attendance records for today</div></td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = todayAttendance.map(att => {
+                const employee = db.employees.find(e => e.clockNumber === att.employeeNumber);
+                const hours = att.totalMinutes / 60;
+                const earnings = employee ? hours * employee.hourlyRate : 0;
+                const breakTime = calculateBreakTime(att.breaks);
+                
+                return `
+                    <tr>
+                        <td>${att.employeeName}</td>
+                        <td>${formatTime(att.clockIn)}</td>
+                        <td>${formatTime(att.clockOut)}</td>
+                        <td>${breakTime} min</td>
+                        <td>${hours.toFixed(2)}h</td>
+                        <td>£${earnings.toFixed(2)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Load Weekly Report
+        function loadWeeklyReport() {
+            const db = getDatabase();
+            const today = new Date();
+            const weekStart = new Date(today);
+            weekStart.setDate(today.getDate() - today.getDay());
+            const weekStartStr = weekStart.toISOString().split('T')[0];
+            
+            const weekAttendance = db.attendance.filter(a => a.date >= weekStartStr);
+            
+            // Group by employee
+            const employeeStats = {};
+            weekAttendance.forEach(att => {
+                if (!employeeStats[att.employeeNumber]) {
+                    employeeStats[att.employeeNumber] = {
+                        name: att.employeeName,
+                        days: 0,
+                        totalMinutes: 0,
+                        earnings: 0
+                    };
+                }
+                employeeStats[att.employeeNumber].days++;
+                employeeStats[att.employeeNumber].totalMinutes += att.totalMinutes;
+            });
+            
+            // Calculate earnings
+            Object.keys(employeeStats).forEach(empNum => {
+                const employee = db.employees.find(e => e.clockNumber === empNum);
+                if (employee) {
+                    const hours = employeeStats[empNum].totalMinutes / 60;
+                    employeeStats[empNum].earnings = hours * employee.hourlyRate;
+                }
+            });
+            
+            const totalHours = Object.values(employeeStats).reduce((sum, s) => sum + (s.totalMinutes / 60), 0);
+            const totalEarnings = Object.values(employeeStats).reduce((sum, s) => sum + s.earnings, 0);
+            
+            document.getElementById('weeklyStats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Total Hours</div>
+                    <div class="stat-value">${totalHours.toFixed(1)}h</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Earnings</div>
+                    <div class="stat-value">£${totalEarnings.toFixed(2)}</div>
+                </div>
+            `;
+            
+            const tbody = document.getElementById('weeklyTableBody');
+            
+            if (Object.keys(employeeStats).length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state"><div class="empty-state-icon">📊</div><div>No attendance records for this week</div></td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = Object.values(employeeStats).map(stat => `
+                <tr>
+                    <td>${stat.name}</td>
+                    <td>${stat.days}</td>
+                    <td>${(stat.totalMinutes / 60).toFixed(2)}h</td>
+                    <td>£${stat.earnings.toFixed(2)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Load Monthly Report
+        function loadMonthlyReport() {
+            const db = getDatabase();
+            const today = new Date();
+            const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+            const monthStartStr = monthStart.toISOString().split('T')[0];
+            
+            const monthAttendance = db.attendance.filter(a => a.date >= monthStartStr);
+            
+            // Group by employee
+            const employeeStats = {};
+            monthAttendance.forEach(att => {
+                if (!employeeStats[att.employeeNumber]) {
+                    employeeStats[att.employeeNumber] = {
+                        name: att.employeeName,
+                        days: 0,
+                        totalMinutes: 0,
+                        earnings: 0
+                    };
+                }
+                employeeStats[att.employeeNumber].days++;
+                employeeStats[att.employeeNumber].totalMinutes += att.totalMinutes;
+            });
+            
+            // Calculate earnings
+            Object.keys(employeeStats).forEach(empNum => {
+                const employee = db.employees.find(e => e.clockNumber === empNum);
+                if (employee) {
+                    const hours = employeeStats[empNum].totalMinutes / 60;
+                    employeeStats[empNum].earnings = hours * employee.hourlyRate;
+                }
+            });
+            
+            const totalHours = Object.values(employeeStats).reduce((sum, s) => sum + (s.totalMinutes / 60), 0);
+            const totalEarnings = Object.values(employeeStats).reduce((sum, s) => sum + s.earnings, 0);
+            
+            document.getElementById('monthlyStats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Total Hours</div>
+                    <div class="stat-value">${totalHours.toFixed(1)}h</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Earnings</div>
+                    <div class="stat-value">£${totalEarnings.toFixed(2)}</div>
+                </div>
+            `;
+            
+            const tbody = document.getElementById('monthlyTableBody');
+            
+            if (Object.keys(employeeStats).length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state"><div class="empty-state-icon">📈</div><div>No attendance records for this month</div></td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = Object.values(employeeStats).map(stat => `
+                <tr>
+                    <td>${stat.name}</td>
+                    <td>${stat.days}</td>
+                    <td>${(stat.totalMinutes / 60).toFixed(2)}h</td>
+                    <td>£${stat.earnings.toFixed(2)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Generate Custom Report
+        document.getElementById('generateCustomReport').addEventListener('click', () => {
+            const fromDate = document.getElementById('customFromDate').value;
+            const toDate = document.getElementById('customToDate').value;
+            
+            if (!fromDate || !toDate) {
+                alert('Please select both from and to dates');
+                return;
+            }
+            
+            const db = getDatabase();
+            const filteredAttendance = db.attendance.filter(a => 
+                a.date >= fromDate && a.date <= toDate
+            );
+            
+            const tbody = document.getElementById('customTableBody');
+            
+            if (filteredAttendance.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">🔍</div><div>No records found for selected date range</div></td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = filteredAttendance.map(att => {
+                const employee = db.employees.find(e => e.clockNumber === att.employeeNumber);
+                const hours = att.totalMinutes / 60;
+                const earnings = employee ? hours * employee.hourlyRate : 0;
+                const breakTime = calculateBreakTime(att.breaks);
+                
+                return `
+                    <tr>
+                        <td>${att.date}</td>
+                        <td>${att.employeeName}</td>
+                        <td>${formatTime(att.clockIn)}</td>
+                        <td>${formatTime(att.clockOut)}</td>
+                        <td>${breakTime} min</td>
+                        <td>${hours.toFixed(2)}h</td>
+                        <td>£${earnings.toFixed(2)}</td>
+                    </tr>
+                `;
+            }).join('');
+        });
+
+        // Email Functions
+        document.getElementById('sendTestEmail').addEventListener('click', () => {
+            showMessage('emailMessage', 'Test email sent! (Simulated)', 'success');
+        });
+
+        document.getElementById('sendDailyReport').addEventListener('click', () => {
+            const emailContent = generateDailyEmailReport();
+            console.log('Daily Report Email:', emailContent);
+            showMessage('emailMessage', 'Daily report generated and sent! (Check console for email content)', 'success');
+        });
+
+        function generateDailyEmailReport() {
+            const db = getDatabase();
+            const today = new Date().toISOString().split('T')[0];
+            const todayAttendance = db.attendance.filter(a => a.date === today);
+            
+            let html = `
+                <h2>Daily Attendance Report - ${today}</h2>
+                <table border="1" cellpadding="10" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Clock In</th>
+                            <th>Clock Out</th>
+                            <th>Break Time</th>
+                            <th>Hours Worked</th>
+                            <th>Earnings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            todayAttendance.forEach(att => {
+                const employee = db.employees.find(e => e.clockNumber === att.employeeNumber);
+                const hours = att.totalMinutes / 60;
+                const earnings = employee ? hours * employee.hourlyRate : 0;
+                const breakTime = calculateBreakTime(att.breaks);
+                
+                html += `
+                    <tr>
+                        <td>${att.employeeName}</td>
+                        <td>${formatTime(att.clockIn)}</td>
+                        <td>${formatTime(att.clockOut)}</td>
+                        <td>${breakTime} min</td>
+                        <td>${hours.toFixed(2)}h</td>
+                        <td>£${earnings.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                    </tbody>
+                </table>
+            `;
+            
+            return html;
+        }
+
+        // Utility Functions
+        function formatTime(isoString) {
+            return new Date(isoString).toLocaleTimeString('en-GB', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+
+        function calculateBreakTime(breaks) {
+            let totalMinutes = 0;
+            breaks.forEach(brk => {
+                if (brk.end) {
+                    const start = new Date(brk.start);
+                    const end = new Date(brk.end);
+                    totalMinutes += (end - start) / 60000;
+                }
+            });
+            return Math.round(totalMinutes);
+        }
+
+        function showMessage(containerId, text, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<div class="message message-${type}">${text}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        // Set default dates for custom range
+        const today = new Date();
+        document.getElementById('customToDate').value = today.toISOString().split('T')[0];
+        const weekAgo = new Date(today);
+        weekAgo.setDate(today.getDate() - 7);
+        document.getElementById('customFromDate').value = weekAgo.toISOString().split('T')[0];
+
+        // Initialize
+        initializeData();
+        loadEmployees();
+        loadDailyReport();
+
+        // Schedule email reports (simulation)
+        function scheduleEmailReports() {
+            // Check daily at midnight
+            setInterval(() => {
+                const now = new Date();
+                const hours = now.getHours();
+                const minutes = now.getMinutes();
+                const day = now.getDay();
+                const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+                
+                // Daily report
+                if (hours === 0 && minutes === 0) {
+                    console.log('Sending daily report...');
+                    generateDailyEmailReport();
+                }
+                
+                // Weekly report (Sunday 11:30 PM)
+                if (day === 0 && hours === 23 && minutes === 30) {
+                    console.log('Sending weekly report...');
+                }
+                
+                // Monthly report (Last day 11:58 PM)
+                if (now.getDate() === lastDayOfMonth && hours === 23 && minutes === 58) {
+                    console.log('Sending monthly report...');
+                }
+            }, 60000); // Check every minute
+        }
+
+        scheduleEmailReports();
+    </script>
+</body>
+</html>
